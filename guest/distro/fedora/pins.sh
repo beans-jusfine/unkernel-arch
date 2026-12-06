@@ -4,10 +4,10 @@
 # Linux Containers publishes reproducible Fedora rootfs snapshots built
 # from Fedora's repositories; pin both the dated image and its SHA-256.
 FEDORA_VERSION=45
-FEDORA_SNAPSHOT=20261117_20:33
+FEDORA_SNAPSHOT=20261130_20:33
 FEDORA_TARBALL_NAME="fedora-45-aarch64-$FEDORA_SNAPSHOT-rootfs.tar.xz"
 FEDORA_URL="https://images.linuxcontainers.org/images/fedora/45/arm64/default/$FEDORA_SNAPSHOT/rootfs.tar.xz"
-FEDORA_SHA256=dd394806e0a7d933feca226293a9a621ea99ef5d5dca1ecb1a6229b178b76ac8
+FEDORA_SHA256SUMS_URL="https://images.linuxcontainers.org/images/fedora/45/arm64/default/$FEDORA_SNAPSHOT/SHA256SUMS"
 
 # Shared Wayland relay used by the kw layer.
 WLANDR_VERSION=v0.1.0-261125-0023837
