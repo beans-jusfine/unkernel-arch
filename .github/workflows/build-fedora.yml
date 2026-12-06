@@ -56,11 +56,14 @@ jobs:
         with:
           node-version: 26
 
+      - name: Build Unkernel kernel
+        run: kernel/build.sh kernel
+
+      - name: Lower kernel to browser-compatible WASM
+        run: kernel/build.sh lower
+
       - name: Build Unkernel base bundle
         run: kernel/build.sh base
-
-      - name: Build lower kernel bundle
-        run: kernel/build.sh lower
 
       - name: Build Fedora image
         env:
