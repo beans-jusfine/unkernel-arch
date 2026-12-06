@@ -44,7 +44,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             curl ca-certificates gnupg qemu-user binfmt-support \
-            python3 e2fsprogs patch xz-utils zstd gzip tar coreutils util-linux
+            python3 e2fsprogs patch xz-utils zstd gzip tar coreutils util-linux wget lsb-release
+
+      - name: Install Clang 22
+        shell: bash
+        run: |
+          set -euo pipefail
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 22
+          echo "/usr/lib/llvm-22/bin" >> "$GITHUB_PATH"
+          /usr/lib/llvm-22/bin/clang-22 --version
+          /usr/lib/llvm-22/bin/clang++-22 --version
 
       - name: Set up Zig
         uses: mlugg/setup-zig@v2
@@ -57,7 +68,9 @@ jobs:
           node-version: 26
 
       - name: Build Unkernel kernel
-        run: kernel/build.sh kernel
+        run: |
+          clang --version
+          kernel/build.sh kernel
 
       - name: Lower kernel to browser-compatible WASM
         run: kernel/build.sh lower
