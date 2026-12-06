@@ -14,6 +14,15 @@ here="$guest/distro/fedora"
 
 FEDORA_TARBALL="${FEDORA_TARBALL:-$dl/$FEDORA_TARBALL_NAME}"
 mkdir -p "$dl" "$distro_out"
+FEDORA_SUMS="$dl/fedora-$FEDORA_VERSION-$FEDORA_SNAPSHOT-SHA256SUMS"
+curl -fL --retry 3 -o "$FEDORA_SUMS.part" "$FEDORA_SHA256SUMS_URL"
+mv "$FEDORA_SUMS.part" "$FEDORA_SUMS"
+FEDORA_SHA256="$(awk '$2 == "rootfs.tar.xz" {print $1}' "$FEDORA_SUMS")"
+[ -n "$FEDORA_SHA256" ] || {
+	echo "fedora: rootfs.tar.xz checksum missing from $FEDORA_SHA256SUMS_URL" >&2
+	exit 1
+}
+echo "fedora: downloading pinned rootfs snapshot $FEDORA_SNAPSHOT"
 fetch_verified "$FEDORA_URL" "$FEDORA_TARBALL" "$FEDORA_SHA256"
 
 stage="$distro_out/fedora-root"
