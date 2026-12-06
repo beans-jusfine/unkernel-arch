@@ -95,7 +95,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { smpKernelFromBundle, withoutSmpPatch } from "../../js/core/kpatch.ts";
 
-const REPO = process.env.KW_GITHUB_REPO || "pithings/unkernel";
+const REPO = process.env.KW_GITHUB_REPO || "beans-jusfine/unkernel-arch";
 const GITHUB_API = (process.env.KW_GITHUB_API || "https://api.github.com").replace(/\/+$/, "");
 const GITHUB = (process.env.KW_GITHUB || "https://github.com").replace(/\/+$/, "");
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -404,7 +404,7 @@ function checkGlFile(name: string, bytes: Uint8Array, what: string): void {
 // The release mirror (see the top).
 
 const PAGE_ASSET = "page.json";
-const DEFAULT_MIRROR = `https://mirror.unkernel.dev/github/${REPO}/releases/download`;
+const DEFAULT_MIRROR = "";
 
 /** One file of page.json (web/scripts/page-assets.ts). */
 interface PageFile { file: string; size: number; sha256: string; gz?: { file: string; size: number; sha256: string } }
@@ -435,7 +435,7 @@ async function releaseSource(why: string): Promise<PageSource> {
 	const okFile = (f: PageFile | null | undefined) => !!f && /^[a-z0-9.-]+$/.test(f.file) && Number.isSafeInteger(f.size) && /^[0-9a-f]{64}$/.test(f.sha256);
 	if (!okFile(j.kernel) || (j.kernelSmp && !okFile(j.kernelSmp)) || (j.vk && !okFile(j.vk)) || (j.gl && (j.gl.length !== GL_FILES.length || !j.gl.every(okFile))))
 		throw new Error(`release ${r.tag}: ${PAGE_ASSET}: a bad file entry`);
-	const url = (name: string) => `${MIRROR}/${encodeURIComponent(r.tag)}/${name}`;
+	const url = (name: string) => MIRROR ? `${MIRROR}/${encodeURIComponent(r.tag)}/${name}` : `/release-assets/${encodeURIComponent(r.tag)}/${encodeURIComponent(name)}`;
 	// The gzipped copy where there is one (the SDK gunzips it).
 	const pick = (f: PageFile) => url(f.gz?.file ?? f.file);
 	const gl = j.gl?.find((f) => f.file === GL_FILES[0]) ?? null;
@@ -443,7 +443,7 @@ async function releaseSource(why: string): Promise<PageSource> {
 		name: d.name, url: url(d.file), size: d.size, file: "", sha256: d.sha256, ...(d.image ? { imageId: d.image } : {}),
 	})).sort(byName);
 	return {
-		why: `release ${r.tag} on the mirror ${MIRROR} (${why})`,
+		why: `release ${r.tag} via ${MIRROR || "the same-origin release proxy"} (${why})`,
 		kernel: { tag: r.tag, date: r.date, sha256: r.assets?.get(BASE_ASSET)?.sha256 ?? "" },
 		linux: j.linux, base: "", distros, gl: null, vk: null,
 		glWhy: gl ? `release ${r.tag} on the mirror` : `release ${r.tag} has no ${GL_FILES.join(" and ")}`,

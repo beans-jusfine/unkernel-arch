@@ -90,7 +90,7 @@ export function kernelPlugin(options: KernelPluginOptions = {}): Plugin {
 			const dev = this.environment.mode === "dev";
 			const s = await pageSource(dev);
 			let up: string, smp = "null";
-			const abs = (u: string) => `new URL(${JSON.stringify(u)})`;
+			const abs = (u: string) => u.startsWith("/") ? `new URL(${JSON.stringify(u)}, globalThis.location.href)` : `new URL(${JSON.stringify(u)})`;
 			if (s.remote) {
 				up = abs(s.remote.kernel);
 				if (wantSmp && s.remote.kernelSmp) smp = abs(s.remote.kernelSmp);

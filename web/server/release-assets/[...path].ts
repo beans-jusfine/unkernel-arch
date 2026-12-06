@@ -4,7 +4,7 @@
 // preserves byte ranges and validators because EROFS images are read lazily.
 import { defineHandler } from "nitro";
 
-const REPO = "beans-jusfine/nero-linux";
+const REPO = process.env.KW_GITHUB_REPO || "beans-jusfine/unkernel-arch";
 const ALLOWED_TAG = /^[A-Za-z0-9._-]{1,100}$/;
 const ALLOWED_FILE = /^[A-Za-z0-9._-]{1,120}$/;
 
