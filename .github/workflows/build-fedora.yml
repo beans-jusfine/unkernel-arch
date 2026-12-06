@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build Fedora ARM64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-fedora-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-fedora:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check Fedora port exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in guest/distro/fedora/build.sh guest/distro/fedora/pins.sh; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error file=$file::Fedora port is not implemented yet. Add this builder and its pinned source definitions before running this workflow."
+              exit 1
+            fi
+          done
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            curl ca-certificates gnupg qemu-user binfmt-support \
+            python3 e2fsprogs patch xz-utils zstd gzip tar coreutils util-linux
+
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Build Unkernel base bundle
+        run: kernel/build.sh base
+
+      - name: Build Fedora image
+        env:
+          KW_DISTRO_FORMATS: erofs
+        run: guest/build.sh distro fedora
+
+      - name: Verify Fedora image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="vendor/build/distro/fedora.erofs"
+          test -s "$image"
+          ls -lh "$image"
+
+      - name: Upload Fedora image
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora-aarch64-erofs
+          path: |
+            vendor/build/distro/fedora.erofs
+            vendor/build/distro/distros.json
+          if-no-files-found: error
+          retention-days: 14
