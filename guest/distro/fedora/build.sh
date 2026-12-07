@@ -9,6 +9,8 @@ set -euo pipefail
 . "$guest/lib/stage.sh"
 . "$guest/lib/image.sh"
 . "$guest/distro/fedora/pins.sh"
+# The rootfs checksum is resolved from the snapshot manifest below.
+FEDORA_SHA256="${FEDORA_SHA256:-}"
 umask 022
 here="$guest/distro/fedora"
 
