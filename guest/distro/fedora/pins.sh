@@ -7,6 +7,7 @@ FEDORA_VERSION=45
 FEDORA_SNAPSHOT=20261130_20:33
 FEDORA_TARBALL_NAME="fedora-45-aarch64-$FEDORA_SNAPSHOT-rootfs.tar.xz"
 FEDORA_URL="https://images.linuxcontainers.org/images/fedora/45/arm64/default/$FEDORA_SNAPSHOT/rootfs.tar.xz"
+FEDORA_SHA256=
 FEDORA_SHA256SUMS_URL="https://images.linuxcontainers.org/images/fedora/45/arm64/default/$FEDORA_SNAPSHOT/SHA256SUMS"
 
 # Shared Wayland relay used by the kw layer.
